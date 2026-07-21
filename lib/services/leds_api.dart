@@ -1,13 +1,12 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
-/// Cambia esto a la IP/puerto de tu backend (HTTP para ESP32 y móviles).
-/// También puedes pasarlo por --dart-define=API_BASE=http://192.168.x.x:5000
+/// HTTP para ESP32 / comandos (5000)
+/// Puedes sobreescribir: --dart-define=ESP_HTTP_BASE=http://IP:5000
 class LedsApi {
   static const String apiBase = String.fromEnvironment(
-    'API_BASE',
-    //defaultValue: 'http://192.168.0.5:5000',
-    defaultValue: 'http://192.168.244.17:5000',
+    'ESP_HTTP_BASE',
+    defaultValue: 'http://192.168.0.8:5000',
   );
 
   static Future<LedState> getState(int id) async {
@@ -22,11 +21,14 @@ class LedsApi {
 
   static Future<LedState> setState(int id, bool on) async {
     final uri = Uri.parse('$apiBase/api/leds/$id/state');
-    final res = await http.put(
-      uri,
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'on': on}),
-    ).timeout(const Duration(seconds: 5));
+    final res = await http
+        .put(
+          uri,
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'on': on}),
+        )
+        .timeout(const Duration(seconds: 5));
+
     if (res.statusCode != 200) {
       throw Exception('HTTP ${res.statusCode}: ${res.body}');
     }

@@ -1,6 +1,6 @@
 name: agro_monitor
 description: "A new Flutter project."
-publish_to: 'none'
+publish_to: "none"
 
 version: 1.0.0+1
 
@@ -8,13 +8,12 @@ environment:
   sdk: ^3.9.2
 
 dependencies:
-
   flutter:
     sdk: flutter
-    
+
   http: ^1.2.1
   cupertino_icons: ^1.0.8
-  flutter_native_splash: ^2.4.6   # la dejamos solo para poder usar ':remove' hoy
+  flutter_native_splash: ^2.4.6 # la dejamos solo para poder usar ':remove' hoy
   image_picker: ^1.2.0
   uuid: ^4.5.1
   google_fonts: ^6.3.1

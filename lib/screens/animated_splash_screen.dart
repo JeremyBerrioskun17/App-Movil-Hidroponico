@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -13,35 +12,11 @@ class AnimatedSplashScreen extends StatefulWidget {
 
 class _AnimatedSplashScreenState extends State<AnimatedSplashScreen> {
   @override
-  void initState() {
-    super.initState();
-    // Espera un poquito y navega al Home
-    Timer(const Duration(milliseconds: 2200), () {
-      if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-        PageRouteBuilder(
-          transitionDuration: const Duration(milliseconds: 480),
-          pageBuilder: (_, __, ___) => const HomeScreen(),
-          transitionsBuilder: (_, anim, __, child) {
-            final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
-            return FadeTransition(
-              opacity: curved,
-              child: ScaleTransition(
-                scale: Tween<double>(begin: 0.98, end: 1).animate(curved),
-                child: child,
-              ),
-            );
-          },
-        ),
-      );
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final lightBg = const Color(0xFFEFF7F1); // verde muy claro
-    final darkBg  = const Color(0xFF0F2E1C); // verde oscuro
+
+    final lightBg = const Color(0xFFEFF7F1); 
+    final darkBg = const Color(0xFF0F2E1C);
 
     return Scaffold(
       backgroundColor: cs.brightness == Brightness.dark ? darkBg : lightBg,
@@ -52,7 +27,8 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen> {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  begin: Alignment.topLeft, end: Alignment.bottomRight,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                   colors: cs.brightness == Brightness.dark
                       ? [const Color(0xFF12402A), darkBg]
                       : [lightBg, const Color(0xFFCFE8D4)],
@@ -61,38 +37,77 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen> {
             ),
           ),
 
-          // Burbujas suaves (círculos desenfocados)
+          // Burbujas decorativas
           Positioned(
-            top: -40, left: -30,
+            top: -40,
+            left: -30,
             child: _bubble(color: Colors.white.withOpacity(0.25), size: 140),
           ),
           Positioned(
-            bottom: -30, right: -20,
+            bottom: -30,
+            right: -20,
             child: _bubble(color: cs.primary.withOpacity(0.20), size: 120),
           ),
 
-          // Contenido central
+          // Contenido principal
           Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Lottie planta
+                /// Lottie sincronizado
                 Animate(
-                  effects: [FadeEffect(duration: 650.ms), ScaleEffect(begin: const Offset(0.95, 0.95), end: const Offset(1, 1), duration: 650.ms)],
+                  effects: [
+                    FadeEffect(duration: 650.ms),
+                    ScaleEffect(
+                      begin: const Offset(0.95, 0.95),
+                      end: const Offset(1, 1),
+                      duration: 650.ms,
+                    ),
+                  ],
                   child: Lottie.asset(
                     'assets/lottie/Growing Plant.json',
                     width: 200,
                     repeat: false,
+                    onLoaded: (composition) {
+                      /// Espera exactamente la duración real del Lottie
+                      Future.delayed(composition.duration, () {
+                        if (!mounted) return;
+
+                        Navigator.of(context).pushReplacement(
+                          PageRouteBuilder(
+                            transitionDuration:
+                                const Duration(milliseconds: 480),
+                            pageBuilder: (_, __, ___) => const HomeScreen(),
+                            transitionsBuilder: (_, anim, __, child) {
+                              final curved = CurvedAnimation(
+                                  parent: anim, curve: Curves.easeOutCubic);
+                              return FadeTransition(
+                                opacity: curved,
+                                child: ScaleTransition(
+                                  scale: Tween<double>(
+                                          begin: 0.98, end: 1)
+                                      .animate(curved),
+                                  child: child,
+                                ),
+                              );
+                            },
+                          ),
+                        );
+                      });
+                    },
                   ),
                 ),
 
                 const SizedBox(height: 16),
 
-                // Título del sistema
+                // Título
                 Animate(
                   effects: [
                     FadeEffect(duration: 450.ms, delay: 200.ms),
-                    MoveEffect(begin: const Offset(0, 8), end: const Offset(0, 0), duration: 450.ms),
+                    MoveEffect(
+                        begin: const Offset(0, 8),
+                        end: const Offset(0, 0),
+                        duration: 450.ms),
                   ],
                   child: Text(
                     "Sistema Fitosanitario",
@@ -107,14 +122,18 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen> {
 
                 const SizedBox(height: 10),
 
-                // Chip con nombre del equipo: Guguense Code
+                // Chip del equipo
                 Animate(
                   effects: [
                     FadeEffect(duration: 500.ms, delay: 350.ms),
-                    MoveEffect(begin: const Offset(0, 6), end: const Offset(0, 0), duration: 500.ms),
+                    MoveEffect(
+                        begin: const Offset(0, 6),
+                        end: const Offset(0, 0),
+                        duration: 500.ms),
                   ],
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.9),
                       borderRadius: BorderRadius.circular(999),
@@ -126,12 +145,13 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen> {
                         ),
                       ],
                     ),
-                    child: Row(
+                    child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.eco, size: 18, color: Color(0xFF1B5E20)),
-                        const SizedBox(width: 6),
-                        const Text(
+                        Icon(Icons.eco,
+                            size: 18, color: Color(0xFF1B5E20)),
+                        SizedBox(width: 6),
+                        Text(
                           'Guguense Code',
                           style: TextStyle(
                             color: Color(0xFF1B5E20),
@@ -150,9 +170,11 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen> {
     );
   }
 
+  /// Burbuja decorativa
   Widget _bubble({required Color color, required double size}) {
     return Container(
-      width: size, height: size,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
         color: color,
         shape: BoxShape.circle,
